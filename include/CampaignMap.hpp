@@ -28,6 +28,7 @@ namespace CustomCampaigns::Map {
     int MissionIndex(GlobalNamespace::MissionDataSO* data);
     int MissionIndex(GlobalNamespace::MissionNode* node);
     std::optional<std::string> MissionIdFor(GlobalNamespace::MissionNode* node);
+    bool ContainsMissionId(std::string const& missionId);
     // Custom song speed for modifiers built for a mission
     std::optional<float> SpeedFor(GlobalNamespace::GameplayModifiers* modifiers);
 

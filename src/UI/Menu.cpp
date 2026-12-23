@@ -164,7 +164,6 @@ namespace {
         return notes;
     }
 
-    // ---- Detail view --------------------------------------------------------------------------------------------------
 
     void RefreshDetail() {
         if (!menu.detailBuilt)
@@ -305,7 +304,6 @@ namespace {
         menu.detailBuilt = true;
     }
 
-    // ---- List view ----------------------------------------------------------------------------------------------------
 
     void RefreshList() {
         if (!menu.listBuilt)
@@ -409,7 +407,6 @@ namespace {
     }
 }
 
-// ---- Views ----------------------------------------------------------------------------------------------------------
 
 void CampaignListView::DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
     if (firstActivation) {

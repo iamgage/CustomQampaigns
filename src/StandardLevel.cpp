@@ -152,7 +152,6 @@ namespace CustomCampaigns::StandardLevel {
                 flow->SetRightScreenViewController(nullptr, animate ? HMUI::ViewController::AnimationType::Out : HMUI::ViewController::AnimationType::None);
         }
 
-        // ---- In the level -----------------------------------------------------------------------------------------
 
         template <class T>
         T* AddChecker(Transform* parent, std::string const& name) {
@@ -269,7 +268,6 @@ namespace CustomCampaigns::StandardLevel {
             }
         }
 
-        // ---- Back in the menu -------------------------------------------------------------------------------------
 
         void Finished(LevelCompletionResults* results) {
             if (!s_Running)
@@ -405,7 +403,6 @@ namespace CustomCampaigns::StandardLevel {
 
 using namespace CustomCampaigns::StandardLevel;
 
-// ---- Objective panel ----------------------------------------------------------------------------------------------
 
 void CustomCampaigns::ObjectivePanel::Update() {
     timer -= Time::get_deltaTime();
@@ -438,7 +435,6 @@ void CustomCampaigns::ObjectivePanel::Update() {
     text->set_text(StringW(lines));
 }
 
-// ---- Hooks --------------------------------------------------------------------------------------------------------
 
 MAKE_HOOK_MATCH(CampaignFlowCoordinator_StartLevel, &CampaignFlowCoordinator::StartLevel, void, CampaignFlowCoordinator* self, System::Action* beforeSceneSwitch) {
     bool started = false;

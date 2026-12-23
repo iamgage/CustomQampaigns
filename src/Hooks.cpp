@@ -65,7 +65,7 @@ MAKE_HOOK_MATCH(
 MAKE_HOOK_MATCH(CampaignProgressModel_IsMissionCleared, &CampaignProgressModel::IsMissionCleared, bool, CampaignProgressModel* self, StringW missionId) {
     if (CustomCampaigns::Map::IsActive()) {
         auto campaign = CustomCampaigns::Map::ActiveCampaign();
-        if (campaign && campaign->allUnlocked)
+        if (campaign && campaign->allUnlocked && CustomCampaigns::Map::ContainsMissionId(static_cast<std::string>(missionId)))
             return true;
     }
     return CampaignProgressModel_IsMissionCleared(self, missionId);

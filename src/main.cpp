@@ -14,7 +14,7 @@ static modloader::ModInfo modInfo = {MOD_ID, VERSION, 0};
 MOD_EXPORT void setup(CModInfo* info) {
     *info = modInfo.to_c();
     Paper::Logger::RegisterFileContextId(MOD_ID);
-    logger.info("Completed Custom Campaigns {} setup", VERSION);
+    logger.info("Custom Campaigns {}: registered mod metadata", VERSION);
 }
 
 MOD_EXPORT void late_load() {
@@ -32,5 +32,5 @@ MOD_EXPORT void late_load() {
         logger.error("Startup loading failed: {}", e.what());
     }
 
-    logger.info("Custom Campaigns loaded");
+    logger.info("Custom Campaigns hooks and menu registered");
 }

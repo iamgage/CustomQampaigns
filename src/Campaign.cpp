@@ -1,6 +1,7 @@
 #include "Campaign.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -30,7 +31,6 @@ namespace CustomCampaigns {
         return path;
     }
 
-    // ---- JSON helpers -----------------------------------------------------------------------------------------------
 
     using Value = rapidjson::Value;
 
@@ -89,7 +89,6 @@ namespace CustomCampaigns {
         return text;
     }
 
-    // ---- Objectives -------------------------------------------------------------------------------------------------
 
     static std::map<std::string, std::string> const s_ObjectiveLabels = {
         {"blocksMissed", "Misses"},     {"score", "Score"},
@@ -118,7 +117,6 @@ namespace CustomCampaigns {
         return mission.name + mission.songid + difficulty + std::to_string(position.numberPortion) + position.letterPortion;
     }
 
-    // ---- Loading ----------------------------------------------------------------------------------------------------
 
     static bool ParseMission(std::string const& text, Mission& mission, std::string& error) {
         rapidjson::Document doc;
@@ -217,11 +215,17 @@ namespace CustomCampaigns {
 
         if (info.HasMember("mapPositions") && info["mapPositions"].IsArray()) {
             for (auto& p : info["mapPositions"].GetArray()) {
+                if (!p.IsObject()) {
+                    campaign->loadError = "mapPositions contains a non-object entry";
+                    return campaign;
+                }
                 MapPosition position;
-                if (p.HasMember("childNodes") && p["childNodes"].IsArray())
-                    for (auto& child : p["childNodes"].GetArray())
-                        if (child.IsNumber())
+                if (p.HasMember("childNodes") && p["childNodes"].IsArray()) {
+                    for (auto& child : p["childNodes"].GetArray()) {
+                        if (child.IsInt())
                             position.childNodes.push_back(child.GetInt());
+                    }
+                }
                 position.x = (float) Num(p, "x");
                 position.y = (float) Num(p, "y");
                 position.scale = (float) Num(p, "scale", 1);
@@ -237,6 +241,10 @@ namespace CustomCampaigns {
 
         if (info.HasMember("unlockGate") && info["unlockGate"].IsArray()) {
             for (auto& g : info["unlockGate"].GetArray()) {
+                if (!g.IsObject()) {
+                    campaign->loadError = "unlockGate contains a non-object entry";
+                    return campaign;
+                }
                 UnlockGate gate;
                 gate.clearsToPass = (int) Num(g, "clearsToPass");
                 gate.x = (float) Num(g, "x");

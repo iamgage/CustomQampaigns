@@ -1,0 +1,6 @@
+build/
+extern/
+*.qmod
+qpm_defines.cmake
+extern.cmake
+qpm.shared.json

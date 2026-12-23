@@ -1,6 +1,8 @@
 #include "Downloader.hpp"
 
+#include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <fstream>
 #include <map>
 #include <mutex>
@@ -27,7 +29,6 @@ namespace CustomCampaigns::Downloader {
     static std::atomic<bool> s_Busy{false};
     static std::atomic<bool> s_Cancel{false};
 
-    // ---- songid -> hash cache, so a song downloaded once is found again without asking BeatSaver ----------------
 
     static std::mutex s_CacheMutex;
     static std::map<std::string, std::string> s_HashCache;
@@ -93,7 +94,6 @@ namespace CustomCampaigns::Downloader {
         SaveCache();
     }
 
-    // ---- Finding installed songs -------------------------------------------------------------------------------------
 
     static SongCore::SongLoader::CustomBeatmapLevel* ByHash(std::string const& hash) {
         if (hash.empty())
@@ -150,7 +150,6 @@ namespace CustomCampaigns::Downloader {
         s_Cancel = true;
     }
 
-    // ---- Downloading --------------------------------------------------------------------------------------------------
 
     static std::string SafeFolderName(std::string const& text) {
         std::string out;
@@ -196,6 +195,10 @@ namespace CustomCampaigns::Downloader {
                 return false;
             }
             auto name = SafeFolderName(mission.songid.empty() ? mission.name : mission.songid);
+            if (name.empty()) {
+                error = "the song has no usable folder name";
+                return false;
+            }
             return ExtractTo(*response.responseData, songsFolder / name, error);
         }
 
@@ -222,18 +225,25 @@ namespace CustomCampaigns::Downloader {
             return value.IsObject() && value.HasMember(key) && value[key].IsString() ? value[key].GetString() : "";
         };
 
-        // The mission's exact version, otherwise the newest one
+        // A campaign pinned to a hash must not silently download a different map revision.
         rapidjson::Value const* version = nullptr;
         std::string newest;
-        for (auto& v : doc["versions"].GetArray()) {
-            if (!mission.hash.empty() && Lower(text(v, "hash")) == mission.hash) {
-                version = &v;
-                break;
+        for (auto& candidate : doc["versions"].GetArray()) {
+            if (!candidate.IsObject())
+                continue;
+            if (!mission.hash.empty()) {
+                if (Lower(text(candidate, "hash")) == mission.hash) {
+                    version = &candidate;
+                    break;
+                }
+            } else if (!version || text(candidate, "createdAt") > newest) {
+                version = &candidate;
+                newest = text(candidate, "createdAt");
             }
-            if (!version || text(v, "createdAt") > newest) {
-                version = &v;
-                newest = text(v, "createdAt");
-            }
+        }
+        if (!version) {
+            error = mission.hash.empty() ? "no usable BeatSaver version" : "requested map hash not available";
+            return false;
         }
 
         auto hash = Lower(text(*version, "hash"));
@@ -266,7 +276,11 @@ namespace CustomCampaigns::Downloader {
         }
         auto folder = SafeFolderName(key + " (" + songName + (mapper.empty() ? "" : " - " + mapper) + ")");
         if (folder.empty())
-            folder = hash;
+            folder = SafeFolderName(hash);
+        if (folder.empty()) {
+            error = "BeatSaver did not provide a safe folder name";
+            return false;
+        }
 
         if (!ExtractTo(*data.responseData, songsFolder / folder, error))
             return false;

@@ -74,7 +74,6 @@ namespace CustomCampaigns::Map {
     static constexpr float HeightOffset = 20.0f;
     static constexpr float HideOffset = 10000.0f;
 
-    // ---- Game objects --------------------------------------------------------------------------------------------------
 
     struct Screens {
         CampaignFlowCoordinator* flow = nullptr;
@@ -145,7 +144,6 @@ namespace CustomCampaigns::Map {
         return true;
     }
 
-    // ---- Base campaign state, captured once --------------------------------------------------------------------------
 
     struct BaseState {
         bool captured = false;
@@ -202,6 +200,16 @@ namespace CustomCampaigns::Map {
         auto& campaign = *s_Active.campaign;
         return MissionId(campaign.missions[index], campaign.mapPositions[index]);
     }
+    bool ContainsMissionId(std::string const& missionId) {
+        if (!IsActive())
+            return false;
+        auto const& campaign = *s_Active.campaign;
+        for (size_t i = 0; i < campaign.missions.size() && i < campaign.mapPositions.size(); ++i) {
+            if (MissionId(campaign.missions[i], campaign.mapPositions[i]) == missionId)
+                return true;
+        }
+        return false;
+    }
     std::optional<float> SpeedFor(GameplayModifiers* modifiers) {
         if (!modifiers)
             return std::nullopt;
@@ -236,7 +244,6 @@ namespace CustomCampaigns::Map {
         logger.info("Base campaign: {} nodes, {} stages, map height {}", s_Base.nodes.size(), s_Base.stages.size(), s_Base.mapHeight);
     }
 
-    // ---- Helpers -----------------------------------------------------------------------------------------------------
 
     static Vector3 MapPosition(float x, float y, int mapHeight) {
         return Vector3(x * EditorToGame, -s_Base.mapHeight / 2 + mapHeight * EditorToGame + HeightOffset / 2 - y * EditorToGame, 0);
@@ -434,7 +441,6 @@ namespace CustomCampaigns::Map {
         s_Active.stages.clear();
     }
 
-    // ---- Open / close ------------------------------------------------------------------------------------------------
 
     bool Open(std::shared_ptr<Campaign> campaign, HMUI::FlowCoordinator* parent, std::string& error) {
         if (IsActive()) {
@@ -629,7 +635,6 @@ namespace CustomCampaigns::Map {
         s_Active = ActiveState();
     }
 
-    // ---- Songs unlocked by missions ----------------------------------------------------------------------------------
 
     static std::set<std::string> s_UnlockedSongs;
     static bool s_UnlockedLoaded = false;

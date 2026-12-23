@@ -1,0 +1,165 @@
+name: Build QMOD
+
+# Every push to main builds the .qmod (Actions > the run > Artifacts).
+# Pushing a tag like v0.1.0 also publishes a GitHub release with the .qmod attached.
+on:
+  workflow_dispatch:
+    inputs:
+      debug-library:
+        description: Also upload the debug .so (only needed to symbolicate a crash)
+        type: boolean
+        default: false
+  push:
+    branches: [ main, 'build/**' ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: write # to publish the release
+
+env:
+  module_id: customcampaigns
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      name: Checkout
+      with:
+        submodules: true
+        lfs: true
+
+    - name: Get Version
+      shell: pwsh
+      run: |
+        $baseVersion = (Get-Content ./qpm.json -Raw | ConvertFrom-Json).info.version.Split('-')[0]
+        if ($env:GITHUB_REF -like 'refs/tags/v*') {
+          $tag = $env:GITHUB_REF_NAME.Substring(1)
+          if ($tag -ne $baseVersion) { Write-Error "Tag v$tag does not match version $baseVersion in qpm.json"; exit 1 }
+          echo "version=$baseVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          exit 0
+        }
+        $branchParts = $env:GITHUB_REF_NAME.Split('/'); $branchMain = $branchParts[0]; $branchSub = ""
+        if ($branchParts[0] -match "^\d+$") { $branchMain = 'pr'; $branchSub = "$($branchParts[0])." } elseif ($branchParts.Length -eq 2) { $branchSub = "$($branchParts[1].Replace('.', '-'))." }
+        echo "version=$baseVersion-$($branchMain).${{ github.run_number }}+$($branchSub)ra${{ github.run_attempt }}.$($env:GITHUB_SHA.Substring(0, 7))" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+    - uses: seanmiddleditch/gha-setup-ninja@v5
+
+    - name: Get QPM
+      uses: Fernthedev/qpm-action@v1
+      with:
+        resolve_ndk: true
+        workflow_token: ${{ secrets.GITHUB_TOKEN }}
+        restore: true
+        cache: true
+        version: '${{ env.version }}'
+
+    - name: QPM Collapse
+      run: |
+        qpm collapse
+
+    - name: Check dependency Folders
+      run: |
+        echo "Checking extern includes"
+        ls -lh ${GITHUB_WORKSPACE}/extern/includes
+        echo ""
+        echo "Checking libs"
+        ls -lh ${GITHUB_WORKSPACE}/extern/libs
+        echo ""
+
+    - name: Get BSVersion & Update mod.template.json
+      shell: pwsh
+      run: |
+        $BSVersion = Get-Content ./extern/includes/bs-cordl/include/version.txt
+        echo "BSVersion=$($BSVersion)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        $modTemplate = Get-Content ./mod.template.json -Raw | ConvertFrom-Json
+        $modTemplate.packageVersion = $BSVersion
+        $modTemplate | ConvertTo-Json -Depth 10 | Out-File -FilePath ./mod.template.json -Encoding utf8
+
+    - name: Build
+      run: |
+        cd ${GITHUB_WORKSPACE}
+        pwsh -Command ./build.ps1 -actions
+
+    - name: Get Library Name
+      id: libname
+      run: |
+        cd ./build/
+        pattern="lib${module_id}*.so"
+        files=( $pattern )
+        echo "NAME=${files[0]}" >> $GITHUB_OUTPUT
+
+    - name: Package QMOD
+      run: |
+        cd ${GITHUB_WORKSPACE}
+        qpm qmod zip --skip_build -i ./build/ -i ./extern/libs/ ${module_id}_${version}.qmod
+
+    - name: Show qmod info
+      run: |
+        echo "mod.json inside the qmod:"
+        unzip -p "./${module_id}_${version}.qmod" mod.json
+        echo ""
+        echo "Libraries libcustomcampaigns.so needs at load time:"
+        readelf -d ./build/libcustomcampaigns.so | grep NEEDED || true
+        echo ""
+        echo "extern/libs:"
+        ls ./extern/libs
+
+    - name: Check loader entry points are exported
+      run: |
+        readelf --dyn-syms -W ./build/libcustomcampaigns.so | grep -E " (setup|late_load)$" || { echo "setup/late_load are not exported, the mod loader would never call them"; exit 1; }
+        echo "custom types registered by this mod:"
+        strings ./build/libcustomcampaigns.so | grep -E "^(MenuFlow|CampaignListView|CampaignDetailView)$" || true
+
+    - name: Check every BSML function used exists in older BSML releases
+      run: |
+        # A headset can have an older BSML than the one this was built against; a function missing
+        # there makes the whole mod fail to load.
+        readelf --dyn-syms -W ./build/libcustomcampaigns.so | awk '$7=="UND" {print $8}' | grep "BSML" | sort -u > used.txt
+        echo "BSML functions used: $(wc -l < used.txt)"
+        status=0
+        for v in 0.6.5 0.6.6 0.6.7; do
+          curl -sSL -o bsml_$v.qmod "https://github.com/bsq-ports/Quest-BSML/releases/download/v$v/BSML.qmod" || { echo "could not download BSML $v"; continue; }
+          mkdir -p bsml_$v && unzip -o -q bsml_$v.qmod -d bsml_$v || { echo "BSML $v is not a qmod"; continue; }
+          lib=$(find bsml_$v -name "libbsml.so" | head -1)
+          [ -n "$lib" ] || { echo "no libbsml.so in BSML $v"; continue; }
+          readelf --dyn-syms -W "$lib" | awk '$7!="UND" {print $8}' | sort -u > have_$v.txt
+          missing=$(comm -23 used.txt have_$v.txt)
+          if [ -n "$missing" ]; then echo "Missing in BSML $v:"; echo "$missing"; [ "$v" = "0.6.7" ] || status=1; else echo "BSML $v has them all"; fi
+        done
+        exit $status
+
+    - name: Upload non-debug artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.libname.outputs.NAME }}
+        path: ./build/${{ steps.libname.outputs.NAME }}
+        if-no-files-found: error
+
+    - name: Upload debug artifact
+      # Debug libraries are large and filled the account's artifact storage: only on request
+      if: github.event_name == 'workflow_dispatch' && inputs.debug-library
+      uses: actions/upload-artifact@v4
+      with:
+        name: debug_${{ steps.libname.outputs.NAME }}
+        path: ./build/debug/${{ steps.libname.outputs.NAME }}
+        if-no-files-found: error
+
+    - name: Upload QMOD
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ env.module_id }}-(UNZIP-for-QMOD).qmod
+        path: ./${{ env.module_id }}_${{ env.version }}.qmod
+        if-no-files-found: error
+
+    - name: Publish the release
+      if: startsWith(github.ref, 'refs/tags/v')
+      uses: softprops/action-gh-release@v2
+      with:
+        name: Custom Campaigns ${{ env.version }} for Beat Saber ${{ env.BSVersion }}
+        body_path: ./release-notes.md
+        files: ./${{ env.module_id }}_${{ env.version }}.qmod
+        fail_on_unmatched_files: true

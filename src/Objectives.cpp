@@ -82,7 +82,6 @@ namespace CustomCampaigns::Objectives {
             return formatter;
         }
 
-        // ---- Level state ------------------------------------------------------------------------------------------
 
         bool s_Paused = false;
         std::vector<CustomCampaigns::ObjectiveChecker*> s_Live;
@@ -260,7 +259,6 @@ namespace CustomCampaigns::Objectives {
 
 using namespace CustomCampaigns::Objectives;
 
-// ---- Checker ------------------------------------------------------------------------------------------------------
 
 void CustomCampaigns::ObjectiveChecker::Init() {
     auto& state = s_States[this];
@@ -535,7 +533,6 @@ void CustomCampaigns::ObjectiveChecker::OnDestroy() {
     s_States.erase(it);
 }
 
-// ---- Hooks --------------------------------------------------------------------------------------------------------
 
 MAKE_HOOK_MATCH(MissionObjectiveCheckersManager_Start, &MissionObjectiveCheckersManager::Start, void, MissionObjectiveCheckersManager* self) {
     s_Paused = false;
