@@ -1,0 +1,12 @@
+CustomCampaigns — reviewed source package
+
+For your existing GitHub repository:
+1. Replace its CustomCampaigns/ directory with quest-mods-main/CustomCampaigns/ from this ZIP.
+2. Replace .github/workflows/customcampaigns-build.yml with the version from this ZIP.
+3. Commit the files, then go to GitHub > Actions > Custom Campaigns build > Run workflow.
+4. Download the workflow's QMOD artifact. Extract the artifact ZIP to obtain the inner .qmod before installing.
+
+This is source code, not a precompiled QMOD. The Quest SDK and QPM dependencies were not available in the editing environment; build and in-headset functionality are NOT yet verified.
+
+Version targeted by qpm.json / mod.template.json: Beat Saber 1.45.3 (bs-cordl 4503.*).
+License: preserves original LICENSE; author attribution and dependency IDs unchanged.

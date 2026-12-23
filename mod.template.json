@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Lauriethefish/QuestPatcher.QMod/main/QuestPatcher.QMod/Resources/qmod.schema.json",
+  "_QPVersion": "0.1.1",
+  "name": "${mod_name}",
+  "id": "${mod_id}",
+  "author": "iamgage (port of monkeymanboy & PulseLane's Custom Campaigns)",
+  "modloader": "Scotland2",
+  "version": "${version}",
+  "packageId": "com.beatgames.beatsaber",
+  "packageVersion": "1.45.3_30054",
+  "description": "Custom Campaigns for standalone Quest: play community-made campaigns on the game's own campaign map, with mission objectives, modifiers, unlock gates, custom map backgrounds and node designs, automatic song downloads and campaign-locked songs. Put campaign folders or zips in ModData/com.beatgames.beatsaber/Mods/CustomCampaigns.",
+  "dependencies": [],
+  "modFiles": [],
+  "lateModFiles": [
+    "${binary}"
+  ],
+  "libraryFiles": [],
+  "fileCopies": [],
+  "copyExtensions": []
+}
