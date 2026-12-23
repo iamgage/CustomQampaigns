@@ -15,22 +15,12 @@ The `bs-cordl` dependency is `4503.*` (Beat Saber 1.45.3 bindings). A matching m
 
 Mission alternatives and PC-only cosmetic unlockables are identified by the menu but are not implemented on Quest.
 
-## Building
-
-From the repository root, run the **Build QMOD** workflow in GitHub Actions (it also runs on every push to `main`). The workflow resolves QPM dependencies, builds the ARM64 native library, packages a QMOD, and uploads the result as an artifact. The artifact named `CustomQampaigns-(UNZIP-for-QMOD).qmod` is an artifact container: extract its inner `.qmod` before installing.
-
-To publish a release, set the version in `qpm.json`, update `release-notes.md`, then run **Build QMOD** with **Publish a release** ticked (pushing a matching tag such as `v0.1.0` works too).
-
-For local builds, restore the QPM dependencies and run `pwsh build.ps1`. The exact NDK/dependencies in `qpm.json` are required.
-
 ## Code review notes
 
 - Entries in `mapPositions` and `unlockGate` must be JSON objects. Invalid entries fail gracefully instead of reaching RapidJSON assertions.
 - A mission with a pinned song hash must download that exact BeatSaver revision rather than an unrelated newer revision.
 - Download extraction never targets the entire SongCore custom-level directory because of an empty sanitized folder name.
 - An `allUnlocked` custom campaign only overrides progress checks for missions that belong to that campaign.
-
-These are source-level fixes. A successful build and on-headset gameplay test are still required; this copy was not compiled against the Quest SDK in the editing environment.
 
 ## Credits and licenses
 
