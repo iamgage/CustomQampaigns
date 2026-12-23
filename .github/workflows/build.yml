@@ -167,7 +167,7 @@ jobs:
 
     - name: Attest the QMOD
       # Signed proof that this exact file was built by this workflow from this commit
-      if: startsWith(github.ref, 'refs/tags/v') || inputs.release
+      if: github.event_name != 'pull_request'
       uses: actions/attest-build-provenance@v3
       with:
         subject-path: ./CustomQampaigns_${{ env.version }}.qmod
