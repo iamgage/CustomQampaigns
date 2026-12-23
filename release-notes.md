@@ -1,4 +1,4 @@
-Custom Campaigns for standalone Quest, for **Beat Saber 1.45.3**.
+CustomQampaigns: custom campaigns for standalone Quest, on **Beat Saber 1.45.3**.
 
 **Install:** download the `.qmod` below and install it with ModsBeforeFriday. Put campaign folders or `.zip` files in `ModData/com.beatgames.beatsaber/Mods/CustomCampaigns`.
 
@@ -16,4 +16,4 @@ Custom Campaigns for standalone Quest, for **Beat Saber 1.45.3**.
 
 **Not on Quest:** mission alternatives and the PC-only cosmetic unlocks.
 
-Port of Custom Campaigns by monkeymanboy and PulseLane.
+Quest port of the PC mod Custom Campaigns by monkeymanboy and PulseLane.

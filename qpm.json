@@ -4,7 +4,7 @@
   "sharedDir": "shared",
   "dependenciesDir": "extern",
   "info": {
-    "name": "Custom Campaigns",
+    "name": "CustomQampaigns",
     "id": "customcampaigns",
     "version": "0.1.0",
     "url": "https://github.com/monkeymanboy/BeatSaberCustomCampaigns",

@@ -433,7 +433,7 @@ void CampaignDetailView::DidActivate(bool firstActivation, bool addedToHierarchy
 void MenuFlow::DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
     if (firstActivation) {
         menu.flow = this;
-        SetTitle("Custom Campaigns", HMUI::ViewController::AnimationType::In);
+        SetTitle("CustomQampaigns", HMUI::ViewController::AnimationType::In);
         showBackButton = true;
         menu.list = BSML::Helpers::CreateViewController<CampaignListView*>();
         menu.detail = BSML::Helpers::CreateViewController<CampaignDetailView*>();

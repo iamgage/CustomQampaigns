@@ -14,14 +14,14 @@ static modloader::ModInfo modInfo = {MOD_ID, VERSION, 0};
 MOD_EXPORT void setup(CModInfo* info) {
     *info = modInfo.to_c();
     Paper::Logger::RegisterFileContextId(MOD_ID);
-    logger.info("Custom Campaigns {}: registered mod metadata", VERSION);
+    logger.info("CustomQampaigns {}: registered mod metadata", VERSION);
 }
 
 MOD_EXPORT void late_load() {
     BSML::Init();
     custom_types::Register::AutoRegister();
 
-    BSML::Register::RegisterMainMenu<CustomCampaigns::MenuFlow*>("Custom Campaigns", "Play community-made campaigns on the campaign map");
+    BSML::Register::RegisterMainMenu<CustomCampaigns::MenuFlow*>("CustomQampaigns", "Play community-made campaigns on the campaign map");
 
     CustomCampaigns::InstallHooks();
 
@@ -32,5 +32,5 @@ MOD_EXPORT void late_load() {
         logger.error("Startup loading failed: {}", e.what());
     }
 
-    logger.info("Custom Campaigns hooks and menu registered");
+    logger.info("CustomQampaigns hooks and menu registered");
 }

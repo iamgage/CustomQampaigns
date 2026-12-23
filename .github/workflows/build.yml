@@ -1,10 +1,14 @@
 name: Build QMOD
 
 # Every push to main builds the .qmod (Actions > the run > Artifacts).
-# Pushing a tag like v0.1.0 also publishes a GitHub release with the .qmod attached.
+# To publish a release: Actions > Build QMOD > Run workflow, tick "Publish a release" (or push a tag like v0.1.0).
 on:
   workflow_dispatch:
     inputs:
+      release:
+        description: Publish a release for the version in qpm.json
+        type: boolean
+        default: false
       debug-library:
         description: Also upload the debug .so (only needed to symbolicate a crash)
         type: boolean
@@ -39,6 +43,10 @@ jobs:
         if ($env:GITHUB_REF -like 'refs/tags/v*') {
           $tag = $env:GITHUB_REF_NAME.Substring(1)
           if ($tag -ne $baseVersion) { Write-Error "Tag v$tag does not match version $baseVersion in qpm.json"; exit 1 }
+          echo "version=$baseVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          exit 0
+        }
+        if ('${{ inputs.release }}' -eq 'true') {
           echo "version=$baseVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           exit 0
         }
@@ -95,12 +103,12 @@ jobs:
     - name: Package QMOD
       run: |
         cd ${GITHUB_WORKSPACE}
-        qpm qmod zip --skip_build -i ./build/ -i ./extern/libs/ ${module_id}_${version}.qmod
+        qpm qmod zip --skip_build -i ./build/ -i ./extern/libs/ CustomQampaigns_${version}.qmod
 
     - name: Show qmod info
       run: |
         echo "mod.json inside the qmod:"
-        unzip -p "./${module_id}_${version}.qmod" mod.json
+        unzip -p "./CustomQampaigns_${version}.qmod" mod.json
         echo ""
         echo "Libraries libcustomcampaigns.so needs at load time:"
         readelf -d ./build/libcustomcampaigns.so | grep NEEDED || true
@@ -151,15 +159,17 @@ jobs:
     - name: Upload QMOD
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ env.module_id }}-(UNZIP-for-QMOD).qmod
-        path: ./${{ env.module_id }}_${{ env.version }}.qmod
+        name: CustomQampaigns-(UNZIP-for-QMOD).qmod
+        path: ./CustomQampaigns_${{ env.version }}.qmod
         if-no-files-found: error
 
     - name: Publish the release
-      if: startsWith(github.ref, 'refs/tags/v')
+      if: startsWith(github.ref, 'refs/tags/v') || inputs.release
       uses: softprops/action-gh-release@v2
       with:
-        name: Custom Campaigns ${{ env.version }} for Beat Saber ${{ env.BSVersion }}
+        tag_name: v${{ env.version }}
+        target_commitish: ${{ github.sha }}
+        name: CustomQampaigns ${{ env.version }} for Beat Saber ${{ env.BSVersion }}
         body_path: ./release-notes.md
-        files: ./${{ env.module_id }}_${{ env.version }}.qmod
+        files: ./CustomQampaigns_${{ env.version }}.qmod
         fail_on_unmatched_files: true

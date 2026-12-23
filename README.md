@@ -1,6 +1,6 @@
-# Custom Campaigns (Quest)
+# CustomQampaigns
 
-Custom Campaigns adds community-authored mission maps to the standalone Beat Saber campaign interface. This project builds a native ARM64 QMOD using QPM, BSML, SongCore, and Scotland2. It is **not** a C#/BSIPA plugin.
+CustomQampaigns is a Quest port of the PC mod Custom Campaigns. It adds community-authored mission maps to the standalone Beat Saber campaign interface. This project builds a native ARM64 QMOD using QPM, BSML, SongCore, and Scotland2. It is **not** a C#/BSIPA plugin.
 
 ## Game version
 
@@ -17,9 +17,9 @@ Mission alternatives and PC-only cosmetic unlockables are identified by the menu
 
 ## Building
 
-From the repository root, run the **Build QMOD** workflow in GitHub Actions (it also runs on every push to `main`). The workflow resolves QPM dependencies, builds the ARM64 native library, packages a QMOD, and uploads the result as an artifact. The artifact named `customcampaigns-(UNZIP-for-QMOD).qmod` is an artifact container: extract its inner `.qmod` before installing.
+From the repository root, run the **Build QMOD** workflow in GitHub Actions (it also runs on every push to `main`). The workflow resolves QPM dependencies, builds the ARM64 native library, packages a QMOD, and uploads the result as an artifact. The artifact named `CustomQampaigns-(UNZIP-for-QMOD).qmod` is an artifact container: extract its inner `.qmod` before installing.
 
-To publish a release, set the version in `qpm.json`, update `release-notes.md`, then push a matching tag such as `v0.1.0`.
+To publish a release, set the version in `qpm.json`, update `release-notes.md`, then run **Build QMOD** with **Publish a release** ticked (pushing a matching tag such as `v0.1.0` works too).
 
 For local builds, restore the QPM dependencies and run `pwsh build.ps1`. The exact NDK/dependencies in `qpm.json` are required.
 
