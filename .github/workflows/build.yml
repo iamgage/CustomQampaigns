@@ -112,6 +112,10 @@ jobs:
         echo "mod.json inside the qmod:"
         unzip -p "./CustomQampaigns_${version}.qmod" mod.json
         echo ""
+        echo "Files:"
+        unzip -l "./CustomQampaigns_${version}.qmod"
+        unzip -l "./CustomQampaigns_${version}.qmod" | grep -q cover.png || { echo "the cover image is missing"; exit 1; }
+        echo ""
         echo "Libraries libcustomcampaigns.so needs at load time:"
         readelf -d ./build/libcustomcampaigns.so | grep NEEDED || true
         echo ""

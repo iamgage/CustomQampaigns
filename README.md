@@ -1,5 +1,7 @@
 # CustomQampaigns
 
+![CustomQampaigns](cover.png)
+
 CustomQampaigns is a Quest port of the PC mod Custom Campaigns. It adds community-authored mission maps to the standalone Beat Saber campaign interface. This project builds a native ARM64 QMOD using QPM, BSML, SongCore, and Scotland2. It is **not** a C#/BSIPA plugin.
 
 ## Game version
